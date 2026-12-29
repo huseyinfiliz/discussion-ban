@@ -100,7 +100,7 @@
       max-width: 100% !important;
       box-sizing: border-box;
       display: block;
-      padding-right: 36px;
+      padding-inline-end: 36px;
     }
   }
 
@@ -112,6 +112,7 @@
 
   &-searchSpinner {
     position: absolute;
+    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
     right: 10px;
     top: 50%;
     transform: translateY(-50%);
@@ -129,6 +130,7 @@
 
   &-clearBtn {
     position: absolute;
+    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
@@ -205,6 +207,7 @@
 
   &-filterIcon {
     position: absolute;
+    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
@@ -214,7 +217,7 @@
   }
 
   &-filterInput {
-    padding-left: 34px !important;
+    padding-inline-start: 34px !important;
     width: 100% !important;
     max-width: 100%;
     box-sizing: border-box;
@@ -288,7 +291,7 @@
       margin-top: 6px;
       padding: 6px 10px;
       background: rgba(0, 0, 0, 0.25);
-      border-left: 3px solid var(--primary-color, #e7672e);
+      border-inline-start: 3px solid var(--primary-color, #e7672e);
       border-radius: 0 4px 4px 0;
       font-size: 12px;
       color: var(--text-color, #ccc);
@@ -296,7 +299,7 @@
 
       i {
         font-size: 10px;
-        margin-right: 4px;
+        margin-inline-end: 4px;
         opacity: 0.7;
       }
     }
