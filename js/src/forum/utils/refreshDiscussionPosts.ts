@@ -26,6 +26,7 @@ export default async function refreshDiscussionPosts(discussion: Discussion, use
       app.store.getById<Post>('posts', data.id)?.pushAttributes({
         hiddenAt: data.attributes?.hiddenAt ?? null,
         isHidden: Boolean(data.attributes?.hiddenAt),
+        isDiscussionBanHidden: Boolean(data.attributes?.isDiscussionBanHidden),
       });
     });
 

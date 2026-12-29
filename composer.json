@@ -7,7 +7,8 @@
     "type": "flarum-extension",
     "license": "MIT",
     "require": {
-        "flarum/core": "^2.1"
+        "php": "^8.3",
+        "flarum/core": "^2.1.1"
     },
     "suggest": {
         "flarum/audit": "Logs discussion ban and unban actions in the moderator audit log."
@@ -81,8 +82,8 @@
         "test:setup": "Sets up a database for use with integration tests. Execute this only once."
     },
     "require-dev": {
-        "flarum/audit": "^2.0",
-        "flarum/tags": "^2.0",
+        "flarum/audit": "^2.1",
+        "flarum/tags": "^2.1",
         "flarum/testing": "^2.1"
     }
 }

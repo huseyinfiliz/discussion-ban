@@ -55,7 +55,9 @@ return [
     (new Extend\ApiResource(Resource\PostResource::class))
         ->fields(fn () => [
             Schema\Boolean::make('isDiscussionBanHidden')
-                ->property('is_discussion_ban_hidden'),
+                ->property('is_discussion_ban_hidden')
+                ->visible(fn (Post $post, Context $context): bool => $post->hidden_at !== null
+                    && ($context->getActor()->can('hide', $post) || $context->getActor()->can('banUsers', $post->discussion))),
         ]),
 
     (new Extend\Notification())
