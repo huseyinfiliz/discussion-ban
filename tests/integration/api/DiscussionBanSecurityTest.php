@@ -255,4 +255,37 @@ class DiscussionBanSecurityTest extends TestCase
         $visiblePostAttrs = json_decode((string) $visiblePostResponse->getBody(), true)['data']['attributes'];
         $this->assertArrayNotHasKey('isDiscussionBanHidden', $visiblePostAttrs);
     }
+
+    protected function allowedRepeatedQueries(): array
+    {
+        return [
+            // Core SetSettingsController persists each submitted setting with one upsert per key.
+            'settings" ("key", "value") values (?, ?)',
+            'settings` (`key`, `value`) values (?, ?)',
+        ];
+    }
+
+    public function test_settings_validator_accepts_booleans_and_rejects_invalid_values(): void
+    {
+        $validResponse = $this->send($this->request('POST', '/api/settings', [
+            'authenticatedAs' => 1,
+            'json' => [
+                'huseyinfiliz-discussion-ban.showInDiscussionControls' => true,
+                'huseyinfiliz-discussion-ban.showInDiscussionSidebar' => false,
+                'huseyinfiliz-discussion-ban.showInPostControls' => '1',
+                'huseyinfiliz-discussion-ban.hideDiscussionsFromBanned' => '0',
+                'huseyinfiliz-discussion-ban.hidePostsOnBan' => '',
+                'huseyinfiliz-discussion-ban.sendNotifications' => '1',
+            ],
+        ]));
+        $this->assertSame(204, $validResponse->getStatusCode());
+
+        $invalidResponse = $this->send($this->request('POST', '/api/settings', [
+            'authenticatedAs' => 1,
+            'json' => [
+                'huseyinfiliz-discussion-ban.hidePostsOnBan' => 'invalid',
+            ],
+        ]));
+        $this->assertSame(422, $invalidResponse->getStatusCode());
+    }
 }

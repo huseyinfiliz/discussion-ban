@@ -20,6 +20,13 @@
             "role": "Developer"
         }
     ],
+    "homepage": "https://huseyinfiliz.com",
+    "support": {
+        "forum": "https://discuss.flarum.org/d/39825-discussion-ban-ban-users-from-discussions",
+        "issues": "https://github.com/huseyinfiliz/discussion-ban/issues",
+        "source": "https://github.com/huseyinfiliz/discussion-ban",
+        "docs": "https://github.com/huseyinfiliz/discussion-ban/blob/2.x/README.md"
+    },
     "autoload": {
         "psr-4": {
             "HuseyinFiliz\\DiscussionBan\\": "src/"
@@ -37,6 +44,9 @@
             "optional-dependencies": [
                 "flarum/audit"
             ]
+        },
+        "flagrow": {
+            "discuss": "https://discuss.flarum.org/d/39825-discussion-ban-ban-users-from-discussions"
         },
         "flarum-cli": {
             "modules": {
