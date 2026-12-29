@@ -105,8 +105,13 @@ app.initializers.add('huseyinfiliz-discussion-ban', () => {
         Button.component(
           {
             icon: 'fas fa-user-check',
-            onclick: () => {
-              if (!confirm(String(app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban')))) {
+            onclick: async () => {
+              const confirmed = await app.confirm({
+                title: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban_title'),
+                message: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban'),
+                confirmText: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.unban'),
+              });
+              if (!confirmed) {
                 return;
               }
 

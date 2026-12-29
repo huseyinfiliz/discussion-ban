@@ -2,6 +2,7 @@ import app from 'flarum/forum/app';
 import Modal, { IInternalModalAttrs } from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
+import Switch from 'flarum/common/components/Switch';
 import Stream from 'flarum/common/utils/Stream';
 import Avatar from 'flarum/common/components/Avatar';
 import humanTime from 'flarum/common/helpers/humanTime';
@@ -33,6 +34,7 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
   searching = false;
   selectedUser: User | null = null;
   reason = Stream('');
+  hidePosts = Stream(true);
   loadingBans = false;
   bans: DiscussionBan[] = [];
   bansFilter = Stream('');
@@ -57,6 +59,8 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
     } else {
       this.selectedUser = null;
     }
+
+    this.hidePosts(Boolean(app.forum.attribute('huseyinfiliz-discussion-ban.hidePostsOnBan') ?? true));
 
     this.loadBans();
   }
@@ -176,6 +180,13 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
             placeholder={String(app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.reason_placeholder'))}
           />
           <div className="helpText">{app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.reason_help')}</div>
+        </div>
+
+        <div className="Form-group">
+          <Switch state={this.hidePosts()} onchange={(value: boolean) => this.hidePosts(value)}>
+            {app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.hide_posts_label')}
+          </Switch>
+          <div className="helpText">{app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.hide_posts_help')}</div>
         </div>
 
         {Button.component(
@@ -450,6 +461,7 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
       .createRecord<DiscussionBan>('discussion-bans')
       .save({
         reason: trimmedReason.length > 0 ? trimmedReason : null,
+        hidePosts: Boolean(this.hidePosts()),
         relationships: {
           discussion: this.attrs.discussion,
           user: this.selectedUser,
@@ -498,8 +510,13 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
       });
   }
 
-  revoke(ban: DiscussionBan) {
-    if (!confirm(String(app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban')))) {
+  async revoke(ban: DiscussionBan) {
+    const confirmed = await app.confirm({
+      title: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban_title'),
+      message: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban'),
+      confirmText: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.unban'),
+    });
+    if (!confirmed) {
       return;
     }
 

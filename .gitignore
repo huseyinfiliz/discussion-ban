@@ -16,6 +16,5 @@ tests/.phpunit.result.cache
 .vscode/
 
 /js/node_modules
-/js/dist-typings
 /js/coverage-ts
 yarn-error.log

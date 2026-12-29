@@ -229,4 +229,63 @@ class DiscussionBanSecurityTest extends TestCase
             }
         }
     }
+
+    public function test_is_discussion_ban_hidden_visibility_is_restricted_to_moderators_on_hidden_posts(): void
+    {
+        $this->setting('huseyinfiliz-discussion-ban.hideDiscussionsFromBanned', false);
+        $this->assertSame(201, $this->ban()->getStatusCode());
+
+        $bannedUserResponse = $this->getAs('/api/posts/2', 4);
+        $this->assertSame(200, $bannedUserResponse->getStatusCode());
+        $bannedUserAttrs = json_decode((string) $bannedUserResponse->getBody(), true)['data']['attributes'];
+        $this->assertArrayNotHasKey('isDiscussionBanHidden', $bannedUserAttrs);
+
+        $staffResponse = $this->getAs('/api/posts/2', 5);
+        $this->assertSame(200, $staffResponse->getStatusCode());
+        $staffAttrs = json_decode((string) $staffResponse->getBody(), true)['data']['attributes'];
+        $this->assertTrue($staffAttrs['isDiscussionBanHidden']);
+
+        $adminResponse = $this->getAs('/api/posts/2', 1);
+        $this->assertSame(200, $adminResponse->getStatusCode());
+        $adminAttrs = json_decode((string) $adminResponse->getBody(), true)['data']['attributes'];
+        $this->assertTrue($adminAttrs['isDiscussionBanHidden']);
+
+        $visiblePostResponse = $this->getAs('/api/posts/1', 1);
+        $this->assertSame(200, $visiblePostResponse->getStatusCode());
+        $visiblePostAttrs = json_decode((string) $visiblePostResponse->getBody(), true)['data']['attributes'];
+        $this->assertArrayNotHasKey('isDiscussionBanHidden', $visiblePostAttrs);
+    }
+
+    protected function allowedRepeatedQueries(): array
+    {
+        return [
+            // Core SetSettingsController persists each submitted setting with one upsert per key.
+            'settings" ("key", "value") values (?, ?)',
+            'settings` (`key`, `value`) values (?, ?)',
+        ];
+    }
+
+    public function test_settings_validator_accepts_booleans_and_rejects_invalid_values(): void
+    {
+        $validResponse = $this->send($this->request('POST', '/api/settings', [
+            'authenticatedAs' => 1,
+            'json' => [
+                'huseyinfiliz-discussion-ban.showInDiscussionControls' => true,
+                'huseyinfiliz-discussion-ban.showInDiscussionSidebar' => false,
+                'huseyinfiliz-discussion-ban.showInPostControls' => '1',
+                'huseyinfiliz-discussion-ban.hideDiscussionsFromBanned' => '0',
+                'huseyinfiliz-discussion-ban.hidePostsOnBan' => '',
+                'huseyinfiliz-discussion-ban.sendNotifications' => '1',
+            ],
+        ]));
+        $this->assertSame(204, $validResponse->getStatusCode());
+
+        $invalidResponse = $this->send($this->request('POST', '/api/settings', [
+            'authenticatedAs' => 1,
+            'json' => [
+                'huseyinfiliz-discussion-ban.hidePostsOnBan' => 'invalid',
+            ],
+        ]));
+        $this->assertSame(422, $invalidResponse->getStatusCode());
+    }
 }

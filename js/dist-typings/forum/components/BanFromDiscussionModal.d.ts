@@ -18,6 +18,7 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
     searching: boolean;
     selectedUser: User | null;
     reason: any;
+    hidePosts: any;
     loadingBans: boolean;
     bans: DiscussionBan[];
     bansFilter: any;
@@ -34,6 +35,6 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
     selectUser(user: User): void;
     submit(): void;
     loadBans(): void;
-    revoke(ban: DiscussionBan): void;
+    revoke(ban: DiscussionBan): Promise<void>;
 }
 export {};

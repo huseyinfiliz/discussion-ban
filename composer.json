@@ -7,7 +7,8 @@
     "type": "flarum-extension",
     "license": "MIT",
     "require": {
-        "flarum/core": "^2.0"
+        "php": "^8.3",
+        "flarum/core": "^2.1.1"
     },
     "suggest": {
         "flarum/audit": "Logs discussion ban and unban actions in the moderator audit log."
@@ -19,6 +20,13 @@
             "role": "Developer"
         }
     ],
+    "homepage": "https://huseyinfiliz.com",
+    "support": {
+        "forum": "https://discuss.flarum.org/d/39825-discussion-ban-ban-users-from-discussions",
+        "issues": "https://github.com/huseyinfiliz/discussion-ban/issues",
+        "source": "https://github.com/huseyinfiliz/discussion-ban",
+        "docs": "https://github.com/huseyinfiliz/discussion-ban/blob/2.x/README.md"
+    },
     "autoload": {
         "psr-4": {
             "HuseyinFiliz\\DiscussionBan\\": "src/"
@@ -36,6 +44,9 @@
             "optional-dependencies": [
                 "flarum/audit"
             ]
+        },
+        "flagrow": {
+            "discuss": "https://discuss.flarum.org/d/39825-discussion-ban-ban-users-from-discussions"
         },
         "flarum-cli": {
             "modules": {
@@ -81,8 +92,8 @@
         "test:setup": "Sets up a database for use with integration tests. Execute this only once."
     },
     "require-dev": {
-        "flarum/audit": "^2.0",
-        "flarum/tags": "^2.0",
-        "flarum/testing": "^2.0"
+        "flarum/audit": "^2.1",
+        "flarum/tags": "^2.1",
+        "flarum/testing": "^2.1"
     }
 }

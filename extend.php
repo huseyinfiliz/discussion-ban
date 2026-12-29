@@ -13,10 +13,12 @@ use Flarum\Post\Event\Hidden;
 use Flarum\Post\Event\Restored;
 use Flarum\Post\Post;
 use Flarum\Settings\SettingsRepositoryInterface;
+use Flarum\Settings\SettingsValidator;
 use Flarum\User\User;
 use HuseyinFiliz\DiscussionBan\Access\DiscussionBanPolicy;
 use HuseyinFiliz\DiscussionBan\Api\Resource\DiscussionBanResource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Validator;
 
 use function Tobyz\JsonApiServer\json_api_response;
 
@@ -26,7 +28,8 @@ return [
         ->css(__DIR__.'/less/forum.less'),
 
     (new Extend\Frontend('admin'))
-        ->js(__DIR__.'/js/dist/admin.js'),
+        ->js(__DIR__.'/js/dist/admin.js')
+        ->css(__DIR__.'/less/admin.less'),
 
     new Extend\Locales(__DIR__.'/locale'),
 
@@ -55,7 +58,9 @@ return [
     (new Extend\ApiResource(Resource\PostResource::class))
         ->fields(fn () => [
             Schema\Boolean::make('isDiscussionBanHidden')
-                ->property('is_discussion_ban_hidden'),
+                ->property('is_discussion_ban_hidden')
+                ->visible(fn (Post $post, Context $context): bool => $post->hidden_at !== null
+                    && ($context->getActor()->can('hide', $post) || $context->getActor()->can('banUsers', $post->discussion))),
         ]),
 
     (new Extend\Notification())
@@ -200,5 +205,19 @@ return [
         ->default('huseyinfiliz-discussion-ban.showInPostControls', true)
         ->serializeToForum('huseyinfiliz-discussion-ban.showInPostControls', 'huseyinfiliz-discussion-ban.showInPostControls', 'boolval')
         ->default('huseyinfiliz-discussion-ban.hideDiscussionsFromBanned', true)
+        ->default('huseyinfiliz-discussion-ban.hidePostsOnBan', true)
+        ->serializeToForum('huseyinfiliz-discussion-ban.hidePostsOnBan', 'huseyinfiliz-discussion-ban.hidePostsOnBan', 'boolval')
         ->default('huseyinfiliz-discussion-ban.sendNotifications', false),
+
+    (new Extend\Validator(SettingsValidator::class))
+        ->configure(function ($flarumValidator, Validator $validator): void {
+            $validator->addRules([
+                'huseyinfiliz-discussion-ban\.showInDiscussionControls' => ['sometimes', 'boolean'],
+                'huseyinfiliz-discussion-ban\.showInDiscussionSidebar' => ['sometimes', 'boolean'],
+                'huseyinfiliz-discussion-ban\.showInPostControls' => ['sometimes', 'boolean'],
+                'huseyinfiliz-discussion-ban\.hideDiscussionsFromBanned' => ['sometimes', 'boolean'],
+                'huseyinfiliz-discussion-ban\.hidePostsOnBan' => ['sometimes', 'boolean'],
+                'huseyinfiliz-discussion-ban\.sendNotifications' => ['sometimes', 'boolean'],
+            ]);
+        }),
 ];
