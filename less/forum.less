@@ -112,8 +112,7 @@
 
   &-searchSpinner {
     position: absolute;
-    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
-    right: 10px;
+    inset-inline-end: 10px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
@@ -130,8 +129,7 @@
 
   &-clearBtn {
     position: absolute;
-    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
-    right: 8px;
+    inset-inline-end: 8px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 2;
@@ -207,8 +205,7 @@
 
   &-filterIcon {
     position: absolute;
-    // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
-    left: 12px;
+    inset-inline-start: 12px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--muted-color, #888);
@@ -292,7 +289,9 @@
       padding: 6px 10px;
       background: rgba(0, 0, 0, 0.25);
       border-inline-start: 3px solid var(--primary-color, #e7672e);
-      border-radius: 0 4px 4px 0;
+      border-radius: 0;
+      border-start-end-radius: 4px;
+      border-end-end-radius: 4px;
       font-size: 12px;
       color: var(--text-color, #ccc);
       font-style: italic;

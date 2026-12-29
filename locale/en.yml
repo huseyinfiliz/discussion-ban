@@ -42,7 +42,8 @@ huseyinfiliz-discussion-ban:
       no_bans: No users are currently banned from this discussion.
       banned_by: Banned by {username}
       unban: Unban
-      confirm_unban: Are you sure you want to unban this user? Their hidden posts will be restored.
+      confirm_unban_title: Unban user?
+      confirm_unban: Are you sure you want to unban this user? Any posts hidden by this ban will be restored.
 
 flarum-audit:
   lib:

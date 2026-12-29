@@ -499,7 +499,12 @@ export default class BanFromDiscussionModal extends Modal<Attrs> {
   }
 
   async revoke(ban: DiscussionBan) {
-    if (!(await app.confirm({ message: String(app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban')) }))) {
+    const confirmed = await app.confirm({
+      title: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban_title'),
+      message: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.confirm_unban'),
+      confirmText: app.translator.trans('huseyinfiliz-discussion-ban.forum.modal.unban'),
+    });
+    if (!confirmed) {
       return;
     }
 
