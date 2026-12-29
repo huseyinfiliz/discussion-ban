@@ -10,6 +10,7 @@ use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
 use Flarum\Foundation\ValidationException;
 use Flarum\Post\Post;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use HuseyinFiliz\DiscussionBan\DiscussionBan;
 use HuseyinFiliz\DiscussionBan\Event;
@@ -23,7 +24,8 @@ use Tobyz\JsonApiServer\Pagination\Pagination;
 class DiscussionBanResource extends AbstractDatabaseResource
 {
     public function __construct(
-        protected Dispatcher $events
+        protected Dispatcher $events,
+        protected SettingsRepositoryInterface $settings
     ) {
     }
 
@@ -137,24 +139,28 @@ class DiscussionBanResource extends AbstractDatabaseResource
         /** @var DiscussionBan $model */
         $actor = $context->getActor();
 
-        $now = Carbon::now();
-        $affected = Post::where('discussion_id', $model->discussion_id)
-            ->where('user_id', $model->user_id)
-            ->whereNull('hidden_at')
-            ->update([
-                'hidden_at' => $now,
-                'hidden_user_id' => $actor->id,
-                'is_discussion_ban_hidden' => true,
-                'discussion_ban_id' => $model->id,
-            ]);
+        $shouldHidePosts = $model->hidePostsOnCreate ?? (bool) $this->settings->get('huseyinfiliz-discussion-ban.hidePostsOnBan', true);
 
-        if ($affected > 0) {
-            $discussion = $model->discussion ?: Discussion::find($model->discussion_id);
-            if ($discussion) {
-                $discussion->refreshCommentCount();
-                $discussion->refreshParticipantCount();
-                $discussion->refreshLastPost();
-                $discussion->save();
+        if ($shouldHidePosts) {
+            $now = Carbon::now();
+            $affected = Post::where('discussion_id', $model->discussion_id)
+                ->where('user_id', $model->user_id)
+                ->whereNull('hidden_at')
+                ->update([
+                    'hidden_at' => $now,
+                    'hidden_user_id' => $actor->id,
+                    'is_discussion_ban_hidden' => true,
+                    'discussion_ban_id' => $model->id,
+                ]);
+
+            if ($affected > 0) {
+                $discussion = $model->discussion ?: Discussion::find($model->discussion_id);
+                if ($discussion) {
+                    $discussion->refreshCommentCount();
+                    $discussion->refreshParticipantCount();
+                    $discussion->refreshLastPost();
+                    $discussion->save();
+                }
             }
         }
 
@@ -206,6 +212,13 @@ class DiscussionBanResource extends AbstractDatabaseResource
             Schema\Str::make('reason')
                 ->writable()
                 ->nullable(),
+
+            Schema\Boolean::make('hidePosts')
+                ->writableOnCreate()
+                ->visible(false)
+                ->set(function (DiscussionBan $ban, bool $value): void {
+                    $ban->hidePostsOnCreate = $value;
+                }),
 
             Schema\DateTime::make('createdAt')
                 ->property('created_at'),

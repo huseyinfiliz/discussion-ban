@@ -7,6 +7,8 @@ huseyinfiliz-discussion-ban:
       show_in_discussion_sidebar: Show "Discussion Ban" button in discussion sidebar
       show_in_post_controls: Show "Ban from discussion" in post controls
       hide_discussions_from_banned: Hide discussions completely from banned users (404 behavior)
+      hide_posts_on_ban: Hide previous posts when banning a user
+      hide_posts_on_ban_help: Sets the default state for hiding a user's existing visible posts when creating a discussion ban.
       send_notifications: Send notifications when a user is banned or unbanned from a discussion
   forum:
     discussion_page:
@@ -36,6 +38,8 @@ huseyinfiliz-discussion-ban:
       reason_label: Reason (optional)
       reason_placeholder: Why is this user being banned from this discussion?
       reason_help: This reason will be visible to moderators in the banned users list.
+      hide_posts_label: Hide previous posts in this discussion
+      hide_posts_help: Hide this user's existing visible posts in this discussion. They will be restored if the ban is removed.
       submit: Ban User
       ban_success: User has been banned from this discussion.
       unban_success: User ban has been removed.

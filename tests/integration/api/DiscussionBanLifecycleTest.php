@@ -237,4 +237,158 @@ class DiscussionBanLifecycleTest extends TestCase
 
         $this->assertEquals(1, Notification::where('user_id', 4)->where('type', 'discussionUnbanned')->count());
     }
+
+    public function test_ban_respects_hide_posts_on_ban_setting_when_attribute_is_omitted()
+    {
+        /** @var SettingsRepositoryInterface $settings */
+        $settings = $this->app()->getContainer()->make(SettingsRepositoryInterface::class);
+        $settings->set('huseyinfiliz-discussion-ban.hidePostsOnBan', false);
+
+        $response = $this->send(
+            $this->request('POST', '/api/discussion-bans', [
+                'authenticatedAs' => 3,
+                'json' => [
+                    'data' => [
+                        'type' => 'discussion-bans',
+                        'relationships' => [
+                            'discussion' => ['data' => ['type' => 'discussions', 'id' => '1']],
+                            'user' => ['data' => ['type' => 'users', 'id' => '4']],
+                        ],
+                    ],
+                ],
+            ])
+        );
+
+        $this->assertEquals(201, $response->getStatusCode());
+
+        $post2 = Post::find(2);
+        $this->assertNull($post2->hidden_at);
+        $this->assertFalse((bool) $post2->is_discussion_ban_hidden);
+        $this->assertNull($post2->discussion_ban_id);
+
+        $post3 = Post::find(3);
+        $this->assertNotNull($post3->hidden_at);
+
+        $ban = DiscussionBan::activeBan(1, 4);
+        $this->assertNotNull($ban);
+        $deleteResponse = $this->send(
+            $this->request('DELETE', "/api/discussion-bans/{$ban->id}", [
+                'authenticatedAs' => 3,
+            ])
+        );
+        $this->assertEquals(204, $deleteResponse->getStatusCode());
+
+        $post3->refresh();
+        $this->assertNotNull($post3->hidden_at);
+        $this->assertFalse((bool) $post3->is_discussion_ban_hidden);
+    }
+
+    public function test_ban_allows_per_ban_override_to_keep_previous_posts_visible()
+    {
+        /** @var SettingsRepositoryInterface $settings */
+        $settings = $this->app()->getContainer()->make(SettingsRepositoryInterface::class);
+        $settings->set('huseyinfiliz-discussion-ban.hidePostsOnBan', true);
+
+        $response = $this->send(
+            $this->request('POST', '/api/discussion-bans', [
+                'authenticatedAs' => 3,
+                'json' => [
+                    'data' => [
+                        'type' => 'discussion-bans',
+                        'attributes' => ['hidePosts' => false],
+                        'relationships' => [
+                            'discussion' => ['data' => ['type' => 'discussions', 'id' => '1']],
+                            'user' => ['data' => ['type' => 'users', 'id' => '4']],
+                        ],
+                    ],
+                ],
+            ])
+        );
+
+        $this->assertEquals(201, $response->getStatusCode());
+
+        $post2 = Post::find(2);
+        $this->assertNull($post2->hidden_at);
+        $this->assertFalse((bool) $post2->is_discussion_ban_hidden);
+        $this->assertNull($post2->discussion_ban_id);
+
+        $replyResponse = $this->send(
+            $this->request('POST', '/api/posts', [
+                'authenticatedAs' => 4,
+                'json' => [
+                    'data' => [
+                        'type' => 'posts',
+                        'attributes' => ['content' => 'Blocked reply'],
+                        'relationships' => [
+                            'discussion' => ['data' => ['type' => 'discussions', 'id' => '1']],
+                        ],
+                    ],
+                ],
+            ])
+        );
+        $this->assertEquals(404, $replyResponse->getStatusCode());
+
+        $settings->set('huseyinfiliz-discussion-ban.hideDiscussionsFromBanned', false);
+
+        $readOnlyReplyResponse = $this->send(
+            $this->request('POST', '/api/posts', [
+                'authenticatedAs' => 4,
+                'json' => [
+                    'data' => [
+                        'type' => 'posts',
+                        'attributes' => ['content' => 'Blocked reply'],
+                        'relationships' => [
+                            'discussion' => ['data' => ['type' => 'discussions', 'id' => '1']],
+                        ],
+                    ],
+                ],
+            ])
+        );
+        $this->assertEquals(403, $readOnlyReplyResponse->getStatusCode());
+    }
+
+    public function test_ban_allows_per_ban_override_to_hide_previous_posts_when_default_is_false()
+    {
+        /** @var SettingsRepositoryInterface $settings */
+        $settings = $this->app()->getContainer()->make(SettingsRepositoryInterface::class);
+        $settings->set('huseyinfiliz-discussion-ban.hidePostsOnBan', false);
+
+        $response = $this->send(
+            $this->request('POST', '/api/discussion-bans', [
+                'authenticatedAs' => 3,
+                'json' => [
+                    'data' => [
+                        'type' => 'discussion-bans',
+                        'attributes' => ['hidePosts' => true],
+                        'relationships' => [
+                            'discussion' => ['data' => ['type' => 'discussions', 'id' => '1']],
+                            'user' => ['data' => ['type' => 'users', 'id' => '4']],
+                        ],
+                    ],
+                ],
+            ])
+        );
+
+        $this->assertEquals(201, $response->getStatusCode());
+
+        $ban = DiscussionBan::activeBan(1, 4);
+        $this->assertNotNull($ban);
+
+        $post2 = Post::find(2);
+        $this->assertNotNull($post2->hidden_at);
+        $this->assertTrue((bool) $post2->is_discussion_ban_hidden);
+        $this->assertSame($ban->id, (int) $post2->discussion_ban_id);
+
+        $deleteResponse = $this->send(
+            $this->request('DELETE', "/api/discussion-bans/{$ban->id}", [
+                'authenticatedAs' => 3,
+            ])
+        );
+        $this->assertEquals(204, $deleteResponse->getStatusCode());
+
+        $post2->refresh();
+        $this->assertNull($post2->hidden_at);
+        $this->assertFalse((bool) $post2->is_discussion_ban_hidden);
+        $this->assertNull($post2->discussion_ban_id);
+    }
 }

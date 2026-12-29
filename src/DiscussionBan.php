@@ -37,6 +37,11 @@ class DiscussionBan extends AbstractModel
     /** @var array<int, array<int, true>> */
     protected static array $userBansCache = [];
 
+    /**
+     * Transient per-request override indicating whether creating this ban should hide previous posts.
+     */
+    public ?bool $hidePostsOnCreate = null;
+
     public function discussion(): BelongsTo
     {
         return $this->belongsTo(Discussion::class);
